@@ -1,0 +1,8 @@
+.venv/
+*.db*
+__pycache__/
+.env*
+*.pem
+*.key
+*.csv
+!iris.csv

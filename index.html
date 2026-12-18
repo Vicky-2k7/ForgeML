@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Forge ML · Model operations</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b0e12;
+      color: #eef1f5;
+      font:
+        14px Arial,
+        sans-serif;
+      --mint: #7defc0;
+      --muted: #9aa8bb;
+      --border: #29313b;
+    }
+    aside {
+      position: fixed;
+      width: 212px;
+      height: 100%;
+      padding: 26px 16px;
+      border-right: 1px solid var(--border);
+      background: #101419;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 8px 52px;
+    }
+    em {
+      color: var(--mint);
+      font-style: normal;
+    }
+    small,
+    .tag,
+    code {
+      font: 12px monospace;
+      color: var(--muted);
+    }
+    small {
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      font-size: 11px;
+      margin: 12px 0;
+    }
+    nav button,
+    aside a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      color: var(--muted);
+      border: none;
+      width: 100%;
+      padding: 13px;
+      margin: 4px 0;
+      text-decoration: none;
+      text-align: left;
+    }
+    nav button.sel {
+      color: var(--mint);
+      background: #18312c;
+    }
+    nav svg {
+      width: 18px;
+      height: 18px;
+    }
+    aside footer {
+      position: absolute;
+      bottom: 24px;
+      left: 20px;
+    }
+    main {
+      margin-left: 212px;
+      padding: 0 4% 48px;
+      max-width: 1550px;
+    }
+    .row,
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      height: 70px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1px;
+      margin: 34px 0 6px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+    }
+    p {
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 6px 0 16px;
+    }
+    button,
+    input,
+    select,
+    a.btn {
+      border: 1px solid #35404d;
+      border-radius: 7px;
+      padding: 10px 14px;
+      background: #1a2029;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    input,
+    select {
+      width: 100%;
+      background: #0c1117;
+      margin-top: 7px;
+    }
+    button:hover,
+    a:hover {
+      filter: brightness(1.25);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .primary {
+      background: var(--mint);
+      color: #09261d;
+      font-weight: bold;
+      border: none;
+      padding: 12px 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .split {
+      grid-template-columns: 1.3fr 1fr;
+    }
+    article,
+    dialog {
+      background: #12171e;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 22px;
+      min-width: 0;
+      overflow: auto;
+    }
+    article small:first-child {
+      margin-top: 0;
+    }
+    .num {
+      font-size: 30px;
+      letter-spacing: -1px;
+      margin: 8px 0;
+      font-weight: bold;
+    }
+    .tag {
+      background: #1d2632;
+      padding: 5px 8px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+    .live {
+      background: #16372f;
+      color: var(--mint);
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: left;
+    }
+    th,
+    td {
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    tr:last-child td {
+      border: none;
+    }
+    td button {
+      padding: 6px 10px;
+    }
+    label {
+      color: #bec8d4;
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    dialog {
+      color: inherit;
+      width: min(510px, 96%);
+      max-height: 94vh;
+    }
+    dialog::backdrop {
+      background: #020508bc;
+      backdrop-filter: blur(4px);
+    }
+    dialog label {
+      margin: 16px 0;
+    }
+    .bar {
+      height: 10px;
+      border-radius: 4px;
+      background: #242e3b;
+      margin: 9px 0 20px;
+      overflow: hidden;
+    }
+    .bar div {
+      height: 100%;
+      background: #99acff;
+      border-radius: 4px;
+    }
+    .matrix {
+      display: grid;
+      gap: 4px;
+      min-width: max-content;
+      align-items: center;
+      text-align: center;
+      font: 13px monospace;
+    }
+    .matrix span {
+      padding: 12px 6px;
+      border-radius: 5px;
+      min-width: 34px;
+    }
+    .warn,
+    #error {
+      color: #ffbc82;
+      overflow-wrap: anywhere;
+    }
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #263444;
+      padding: 14px;
+      border-radius: 9px;
+      max-width: 85vw;
+    }
+    pre {
+      overflow: auto;
+      color: #b4c6dd;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .form {
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+    b {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 850px) {
+      aside {
+        position: static;
+        width: 100%;
+        padding: 12px;
+      }
+      .brand {
+        margin: 0 6px 10px;
+      }
+      aside footer,
+      aside small {
+        display: none;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+      }
+      nav button {
+        white-space: nowrap;
+        padding: 10px;
+      }
+      main {
+        margin: 0;
+      }
+      header {
+        height: 50px;
+      }
+      .split {
+        grid-template-columns: 1fr;
+      }
+      article {
+        padding: 15px;
+      }
+      .grid {
+        gap: 9px;
+      }
+      .num {
+        font-size: 22px;
+      }
+      h1 {
+        margin-top: 20px;
+      }
+    }
+    @media (max-width: 560px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats article {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .stats small,
+      .stats .num {
+        margin: 0;
+      }
+      .stats .sub {
+        width: 100%;
+      }
+    }
+  </style>
+  <aside>
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="#7defc0">
+        <path
+          d="M2 8 16 1 30 8 16 15ZM2 13 16 20 30 13 30 19 16 26 2 19ZM2 23 12 28 12 32 2 27Z"
+        /></svg
+      ><strong>Forge <em>ML</em></strong>
+    </div>
+    <small> Workspace</small>
+    <nav></nav>
+    <footer>
+      <a href="/docs" target="_blank">API reference ↗</a
+      ><code>SQLite · Local storage</code>
+    </footer>
+  </aside>
+  <main>
+    <header>
+      <span>Workspace　 /　 <em>Local</em></span
+      ><button onclick="refresh()">↻　Refresh</button>
+    </header>
+    <section></section>
+  </main>
+  <dialog></dialog>
+  <div id="toast" hidden role="status"></div>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      dlg = $("dialog"),
+      pages = ["Overview", "Experiments", "Deployment", "Monitoring"],
+      icons = [
+        "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "M9 3h6 M10 3v7L3 21h18L14 10V3 M7 15h10",
+        "M3 6l9-4 9 4-9 5z M3 11l9 5 9-5 M3 16l9 5 9-5",
+        "M1 12h6l3-8 4 16 3-8h6",
+      ];
+    let s,
+      r,
+      page = 0,
+      focusId,
+      timer;
+    const esc = (x) =>
+        String(x)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;"),
+      pct = (x) => (100 * x).toFixed(1) + "%",
+      ver = (x) => "v" + String(x).padStart(3, "0"),
+      model = (x) =>
+        ({
+          Forest: "Random forest",
+          Linear: "Logistic regression",
+          Tree: "Decision tree",
+        })[x.model];
+    function notice(t) {
+      clearTimeout(timer);
+      $("#toast").textContent = t;
+      $("#toast").hidden = false;
+      timer = setTimeout(() => ($("#toast").hidden = true), 4500);
+    }
+    async function api(path, obj) {
+      let res = await fetch(
+        "/" + path,
+        obj
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(obj),
+            }
+          : {},
+      );
+      let data = await res.json();
+      if (!res.ok) throw Error(data.detail);
+      return data;
+    }
+    async function refresh() {
+      try {
+        s = await api("state");
+        r = s.runs.find((x) => x.id === s.live);
+        draw();
+      } catch (e) {
+        notice("Cannot load local service · " + e.message);
+      }
+    }
+    function go(i) {
+      page = i;
+      draw();
+      window.scrollTo(0, 0);
+    }
+    function card(label, note, desc) {
+      return (
+        "<article><small>" +
+        label +
+        "</small><div class=num>" +
+        note +
+        "</div><div class=sub>" +
+        desc +
+        "</div></article>"
+      );
+    }
+    function bar(name, x, color = "#99acff") {
+      return (
+        "<div class=row><span>" +
+        name +
+        "</span><code>" +
+        pct(x) +
+        '</code></div><div class=bar><div style="width:' +
+        100 * x +
+        "%;background:" +
+        color +
+        '"></div></div>'
+      );
+    }
+    function matrix(x) {
+      return (
+        "<small>Confusion matrix</small><p>Actual ↓　 Predicted →　 ·　 " +
+        x.test +
+        ' test rows</p><div class=matrix style="grid-template-columns:repeat(' +
+        (x.labels.length + 1) +
+        ',1fr)"><i></i>' +
+        x.labels.map((l) => "<code>" + esc(l) + "</code>").join("") +
+        x.matrix
+          .map(
+            (a, i) =>
+              "<code>" +
+              esc(x.labels[i]) +
+              "</code>" +
+              a
+                .map(
+                  (n, j) =>
+                    '<span style="background:' +
+                    (n ? (i === j ? "#20594c" : "#733d2d") : "#1c2530") +
+                    '">' +
+                    n +
+                    "</span>",
+                )
+                .join(""),
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function table(head, rows) {
+      return (
+        "<table><thead><tr>" +
+        head
+          .split("|")
+          .map((a) => "<th>" + a + "</th>")
+          .join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (row) =>
+              "<tr>" + row.map((a) => "<td>" + a + "</td>").join("") + "</tr>",
+          )
+          .join("") +
+        "</tbody></table>"
+      );
+    }
+    function registry(list) {
+      return (
+        "<article><div class=row><h2>Model registry</h2><code>" +
+        list.length +
+        " versions</code></div>" +
+        table(
+          "Version|Classifier|Dataset|Accuracy|Macro F1|Actions",
+          list.map((x) => [
+            ver(x.id),
+            model(x),
+            esc(x.dataset),
+            pct(x.accuracy),
+            pct(x.f1),
+            '<button onclick="details(' +
+              x.id +
+              ')">Inspect</button> ' +
+              (x.id === s.live
+                ? '<span class="tag live">● Live</span>'
+                : '<button onclick="confirmRelease(' +
+                  x.id +
+                  ')">Deploy</button>'),
+          ]),
+        ) +
+        "</article>"
+      );
+    }
+    function comparison(x) {
+      return (
+        "<article><small>Macro F1 by version</small><p>" +
+        esc(x.dataset) +
+        " · Same data and split</p>" +
+        s.runs
+          .filter((a) => a.key === x.key)
+          .sort((a, b) => b.f1 - a.f1)
+          .map((a) =>
+            bar(
+              ver(a.id) + "　" + model(a),
+              a.f1,
+              a.id === s.live ? "#7defc0" : undefined,
+            ),
+          )
+          .join("") +
+        "</article><article>" +
+        matrix(x) +
+        "</article>"
+      );
+    }
+    function draw() {
+      $("nav").innerHTML = pages
+        .map(
+          (p, i) =>
+            '<button class="' +
+            (page === i ? "sel" : "") +
+            '" onclick="go(' +
+            i +
+            ')"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="' +
+            icons[i] +
+            '"/></svg>' +
+            p +
+            "</button>",
+        )
+        .join("");
+      let html =
+        "<div class=row><div><h1>" +
+        pages[page] +
+        "</h1><p>" +
+        [
+          "Track experiments and your live classifier.",
+          "Compare models on the same held-out rows.",
+          "Send a request to the active model.",
+          "Successful requests and release history · UTC",
+        ][page] +
+        '</p></div><button class=primary onclick="training()">＋ New experiment</button></div>';
+      let x = s.runs.find((a) => a.id === focusId) || s.runs[0];
+      if (!page)
+        html +=
+          '<div class="grid stats">' +
+          card(
+            "Live model",
+            "<em>" + ver(r.id) + "</em>",
+            model(r) + " · " + esc(r.dataset),
+          ) +
+          card(
+            "Test accuracy",
+            pct(r.accuracy),
+            r.test + " of " + r.rows + " rows held out",
+          ) +
+          card(
+            "Predictions",
+            s.stats[0],
+            "Live version · " + (s.stats[2] || 0) + " range alerts",
+          ) +
+          '</div><div class="grid split">' +
+          comparison(r) +
+          "</div>" +
+          registry(s.runs.slice(0, 5));
+      if (page === 1)
+        html +=
+          '<label>Reference version for comparison<select onchange="focusId=+this.value;draw()">' +
+          s.runs
+            .map(
+              (a) =>
+                "<option value=" +
+                a.id +
+                (x.id === a.id ? " selected" : "") +
+                ">" +
+                ver(a.id) +
+                " · " +
+                esc(a.dataset) +
+                " · " +
+                model(a) +
+                "</option>",
+            )
+            .join("") +
+          '</select></label><div class="grid split">' +
+          comparison(x) +
+          "</div>" +
+          registry(s.runs);
+      if (page === 2)
+        html +=
+          "<article><div class=row><b><em>● " +
+          ver(r.id) +
+          "</em>　" +
+          model(r) +
+          " · " +
+          esc(r.dataset) +
+          "</b><button " +
+          (s.history.length < 2 ? "disabled" : "") +
+          ' onclick="confirmRelease(s.history[1][0],true)">↶ Roll back ' +
+          (s.history[1] ? ver(s.history[1][0]) : "") +
+          "</button></div><p>Target · " +
+          esc(r.target) +
+          '　 /　 Sample from the test set</p><form id=infer><div class="grid form">' +
+          r.features
+            .map(
+              (n, i) =>
+                "<label>" +
+                esc(n) +
+                '<input required type=number step=any value="' +
+                r.sample[i] +
+                '"></label>',
+            )
+            .join("") +
+          '</div><div class=row><button class=primary>Run prediction</button><button type=reset>Reset sample</button></div></form><div id=result aria-live=polite></div></article><p><a class=btn style="display:inline-block" href="/docs" target="_blank">API reference ↗</a></p><article><code>POST /predict · JSON sample</code><pre>' +
+          esc(
+            JSON.stringify(
+              {
+                version: r.id,
+                features: Object.fromEntries(
+                  r.features.map((n, i) => [n, r.sample[i]]),
+                ),
+              },
+              null,
+              2,
+            ),
+          ) +
+          "</pre></article>";
+      if (page === 3)
+        html +=
+          '<div class="grid stats">' +
+          card("Requests", s.stats[0], ver(r.id) + " · all time") +
+          card(
+            "Mean latency",
+            s.stats[0] ? s.stats[1].toFixed(2) + " ms" : "—",
+            "Model load + inference",
+          ) +
+          card(
+            "Range alerts",
+            s.stats[2] || 0,
+            "Requests outside training bounds",
+          ) +
+          "</div><article><h2>Prediction drift</h2>" +
+          (!s.drift
+            ? "<p>Retrain to enable the baseline.</p>"
+            : s.drift.distance === null
+              ? "<p>" +
+                s.drift.count +
+                " of 30 predictions collected for this version. The comparison starts at 30.</p>"
+              : "<p>Last " +
+                s.drift.count +
+                " predictions compared with training labels. Total variation distance · <b>" +
+                pct(s.drift.distance) +
+                "</b>. A change in class mix can reflect new traffic. Check labeled examples before retraining.</p>" +
+                table(
+                  "Class|Training share|Prediction share",
+                  r.labels.map((l, i) => [
+                    esc(l),
+                    pct(r.baseline[i]),
+                    pct(s.drift.shares[i]),
+                  ]),
+                )) +
+          "</article><br><article><h2>Input drift</h2>" +
+          (!r.profiles
+            ? "<p>Retrain this version to enable feature monitoring.</p>"
+            : !s.drift?.features.length
+              ? "<p>Collect at least 30 predictions for a feature comparison.</p>"
+              : "<p>Largest changes first. Each bar compares recent values with the training distribution using quantile bins.</p>" +
+                s.drift.features
+                  .map(([name, score]) => bar(esc(name), score))
+                  .join("")) +
+          "</article><br><article><h2>Recent predictions</h2>" +
+          (s.logs.length
+            ? table(
+                "Version|Class|Latency|Out-of-range features|UTC",
+                s.logs.map(([v, l, m, w, t]) => [
+                  ver(v),
+                  esc(l),
+                  m + " ms",
+                  w,
+                  t,
+                ]),
+              )
+            : "<p>No requests yet. Run a prediction in Deployment.</p>") +
+          "</article><br><article><h2>Release history</h2>" +
+          table(
+            "Version|Action|UTC",
+            s.history.map(([v, a, t]) => [ver(v), a, t]),
+          ) +
+          "</article>";
+      $("section").innerHTML = html;
+      if (page === 2) {
+        $("#infer").onsubmit = infer;
+        $("#infer").onreset = () => ($("#result").innerHTML = "");
+        $("#infer").oninput = () => ($("#result").innerHTML = "");
+      }
+    }
+    function modal(title, body) {
+      dlg.innerHTML =
+        "<div class=row><h2>" +
+        title +
+        '</h2><button aria-label=Close onclick="dlg.close()">×</button></div>' +
+        body +
+        "<p role=alert id=error></p>";
+      dlg.showModal();
+    }
+    function details(id) {
+      let a = s.runs.find((x) => x.id === id);
+      modal(
+        ver(id) + " · " + model(a),
+        "<p>" +
+          esc(a.dataset) +
+          " · " +
+          a.time +
+          " UTC<br>Dataset ID " +
+          a.key +
+          "<br>" +
+          a.rows +
+          " rows · " +
+          a.features.length +
+          " features · " +
+          a.ms +
+          " ms<br>Target " +
+          esc(a.target) +
+          " · Seed 42" +
+          (a.depth ? " · Depth " + a.depth : "") +
+          "</p>" +
+          bar(
+            "3-fold training F1 · mean",
+            a.cv.reduce((u, v) => u + v, 0) / 3,
+          ) +
+          "<p>Fold scores · " +
+          a.cv.map(pct).join(" / ") +
+          "</p>" +
+          bar("Test accuracy", a.accuracy) +
+          bar("Macro F1", a.f1) +
+          matrix(a) +
+          "<p>" +
+          esc(a.features.join(", ")) +
+          '</p><button onclick="report(' +
+          id +
+          ')">Export JSON report</button>',
+      );
+    }
+    function report(id) {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            JSON.stringify(
+              s.runs.find((x) => x.id === id),
+              null,
+              2,
+            ),
+          ],
+          { type: "application/json" },
+        ),
+      );
+      a.download = ver(id) + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    function training() {
+      modal(
+        "New experiment",
+        '<form id=train><label>Dataset<select id=source onchange="custom.hidden=this.selectedIndex===0"><option>Wine cultivars · 178 rows</option><option>Upload CSV</option></select></label><div id=custom hidden><input type=file accept=".csv" id=file><label>Target column<input id=target placeholder="e.g. category"></label><p>UTF-8 CSV up to 1 MB. Use 40–20,000 rows, 1–50 numeric features and 2–12 classes with ≥5 examples each. Remove IDs and leakage columns.</p></div><label>Classifier<select id=alg onchange="depth.disabled=this.value===\'Linear\'"><option>Compare all</option><option value=Linear>Logistic regression</option><option value=Tree>Decision tree</option><option value=Forest>Random forest</option></select></label><label>Maximum tree depth<input id=depth type=number min=1 max=16 required value=6></label><p>75% training · 25% stratified test · Fixed seed 42. Training leaves the live model unchanged.</p><button class=primary>Start training</button></form>',
+      );
+      $("#train").onsubmit = async (e) => {
+        e.preventDefault();
+        let p = {
+          model: $("#alg").value,
+          depth: $("#depth").disabled ? 6 : +$("#depth").value,
+        };
+        if (!$("#custom").hidden) {
+          let f = $("#file").files[0];
+          if (!f || f.size > 1000000 || !$("#target").value.trim()) {
+            $("#error").textContent =
+              "Choose a CSV up to 1 MB and enter the target column.";
+            return;
+          }
+          p.csv = await f.text();
+          p.name = f.name;
+          p.target = $("#target").value;
+        }
+        await submit("train", p);
+      };
+    }
+    function confirmRelease(v, rollback = false) {
+      let a = s.runs.find((x) => x.id === v);
+      modal(
+        rollback ? "Roll back model" : "Deploy model",
+        "<p>Replace " +
+          ver(s.live) +
+          " with " +
+          ver(v) +
+          " · " +
+          model(a) +
+          " · " +
+          esc(a.dataset) +
+          "?</p>" +
+          (a.key !== r.key
+            ? "<p class=warn>Different dataset. Check input fields and class meanings before sending traffic.</p>"
+            : "") +
+          "<button class=primary onclick=\"submit('release',{version:" +
+          v +
+          ",expected:" +
+          s.live +
+          ",rollback:" +
+          rollback +
+          '})">Confirm switch</button>',
+      );
+    }
+    async function submit(path, p) {
+      let b = dlg.querySelector(".primary"),
+        t = b.textContent;
+      b.disabled = true;
+      b.textContent = "Working…";
+      $("#error").textContent = "";
+      try {
+        let a = await api(path, p);
+        dlg.close();
+        if (path === "train") {
+          page = 1;
+          focusId = a.at(-1);
+        } else page = 2;
+        await refresh();
+        notice(
+          path === "train"
+            ? a.length + " model(s) trained"
+            : ver(a.live) + " is live",
+        );
+      } catch (e) {
+        $("#error").textContent = e.message;
+      } finally {
+        b.disabled = false;
+        b.textContent = t;
+      }
+    }
+    async function infer(e) {
+      e.preventDefault();
+      let form = e.target,
+        output = $("#result"),
+        fields = [...form.querySelectorAll("input")];
+      let p = {
+        version: r.id,
+        features: Object.fromEntries(
+          r.features.map((n, i) => [n, +fields[i].value]),
+        ),
+      };
+      try {
+        form
+          .querySelectorAll("input,button")
+          .forEach((el) => (el.disabled = true));
+        let a = await api("predict", p);
+        output.innerHTML =
+          "<hr><h2>Predicted class · <em>" +
+          esc(a.label) +
+          "</em></h2><p>" +
+          a.ms +
+          " ms · Model probabilities</p>" +
+          Object.entries(a.scores)
+            .map(([n, t]) => bar(esc(n), t))
+            .join("") +
+          (a.outside.length
+            ? "<p class=warn>Outside training range · " +
+              esc(a.outside.join(", ")) +
+              "</p>"
+            : "");
+        const next = await api("state");
+        if (next.live !== p.version) {
+          await refresh();
+          notice("Live version changed. Form reloaded.");
+          return;
+        }
+        s = next;
+      } catch (e) {
+        if (e.message.includes("Live version changed")) {
+          await refresh();
+          notice("Live version changed. Check the new fields and try again.");
+        } else output.textContent = e.message;
+      } finally {
+        form
+          .querySelectorAll("input,button")
+          .forEach((el) => (el.disabled = false));
+      }
+    }
+    refresh();
+  </script>
+</html>
