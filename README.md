@@ -1,6 +1,12 @@
 # Forge ML
 A single-user classification lab. Train and compare models, promote one to a local HTTP endpoint, investigate predictions and restore the previous release.
 
+## Project scope and development
+
+The core workflow fits classifiers, compares validation scores, serves a selected model and preserves earlier versions. Wine and Iris are teaching datasets from UCI via scikit-learn. Their scores describe these specific splits. Evaluate new applications with independent, representative data.
+
+AI-assisted development included the web interface, browser tests and monitoring code. The drift charts compare distributions. Confirm any suspected loss of accuracy with fresh labeled examples before changing the live model.
+
 ## Run
 Extract the whole ZIP into a writable folder. Use Python 3.12 with internet on first setup. Windows users can double-click Start-Windows.bat. On Fedora run `sh start.sh`. The app opens in your default browser. Keep the terminal running and press Ctrl+C to stop. If the browser opens early, refresh after startup. No API keys required.
 
